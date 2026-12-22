@@ -1,7 +1,5 @@
 use bevy::{
-    app::App,
-    ecs::component::{ComponentHooks, StorageType},
-    prelude::{Component, Query},
+    app::App, ecs::{lifecycle::HookContext, world::DeferredWorld}, prelude::{Component, Query},
 };
 use goals::{Goal, GoalEvaluation};
 use providers::{GoalProvider, TaskProvider};
@@ -21,7 +19,8 @@ pub(crate) fn plugin(app: &mut App) {
     providers::plugin(app);
 }
 
-#[derive(Default)]
+#[derive(Default, Component)]
+#[component(on_add = on_HtnAgent_added)]
 pub struct HtnAgent {
     pub goals: Vec<Goal>,
     pub current_plan: Option<plan_data::Plan>,
@@ -83,20 +82,29 @@ pub fn system_collect_agent_goals_from_providers(
     }
 }
 
-impl Component for HtnAgent {
-    const STORAGE_TYPE: StorageType = StorageType::Table;
-    fn register_component_hooks(hooks: &mut ComponentHooks) {
-        // when an HTN Agent is created, start observing for a plan invalidated event.
-        // This allows any system to easily mark the current plan as invalid without excessive dependencies
-
-        hooks.on_add(|mut world, entity, _| {
-            world
-                .commands()
-                .entity(entity)
-                .observe(observer_handle_invalidated_plan);
-        });
-    }
+fn on_HtnAgent_added(
+    mut world: DeferredWorld, context: HookContext
+) {
+    world.commands().entity(context.entity).observe(observer_handle_invalidated_plan);
 }
+
+// impl Component for HtnAgent {
+//     const STORAGE_TYPE: StorageType = StorageType::Table;
+//     fn on_add() -> Option<bevy::ecs::lifecycle::ComponentHook> {
+        
+//     }
+//     fn register_component_hooks(hooks: &mut ComponentHooks) {
+//         // when an HTN Agent is created, start observing for a plan invalidated event.
+//         // This allows any system to easily mark the current plan as invalid without excessive dependencies
+
+//         hooks.on_add(|mut world, entity, _| {
+//             world
+//                 .commands()
+//                 .entity(entity)
+//                 .observe(observer_handle_invalidated_plan);
+//         });
+//     }
+// }
 
 #[cfg(test)]
 mod tests {
