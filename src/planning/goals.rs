@@ -1,5 +1,4 @@
-use rand::{distributions::WeightedIndex, prelude::Distribution, seq::IteratorRandom, thread_rng};
-
+use rand::{distr::{Distribution, weighted::WeightedIndex}, seq::IteratorRandom};
 use crate::data::{Requirements, WorldState};
 
 #[derive(Default)]
@@ -22,12 +21,12 @@ impl GoalEvaluation {
         match *self {
             GoalEvaluation::Top => goals.first().cloned(),
             GoalEvaluation::Custom(f) => f(goals, world),
-            GoalEvaluation::Random => goals.iter().choose(&mut thread_rng()).cloned(),
+            GoalEvaluation::Random => goals.iter().choose(&mut rand::rng()).cloned(),
             GoalEvaluation::RandomWeighted => {
                 let Ok(distribution) = WeightedIndex::new(goals.iter().map(|g| g.utility)) else {
                     return None;
                 };
-                goals.get(distribution.sample(&mut thread_rng())).cloned()
+                goals.get(distribution.sample(&mut rand::rng())).cloned()
             }
         }
     }

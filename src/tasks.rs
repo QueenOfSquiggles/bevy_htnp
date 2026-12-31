@@ -1,5 +1,5 @@
 use crate::data::{Requirements, WorldState};
-use bevy::{ecs::system::EntityCommands, prelude::*, utils::HashMap};
+use bevy::{ecs::system::EntityCommands, platform::collections::HashMap, prelude::*};
 use std::{fmt::Debug, marker::PhantomData, sync::Arc};
 
 pub(crate) fn plugin(app: &mut App) {

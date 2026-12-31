@@ -3,9 +3,9 @@ use crate::planning::plan_data::system_update_time_sliced_tree_gen;
 use crate::planning::{
     system_collect_agent_goals_from_providers, system_collect_agent_tasks_from_providers,
 };
+use bevy::ecs::schedule::IntoScheduleConfigs;
 use bevy::{
     app::{App, Update},
-    prelude::IntoSystemConfigs,
 };
 
 #[derive(Default)]
@@ -38,13 +38,16 @@ pub(crate) fn orchestrate_systems(app: &mut App, style: &OrchestrateFor) {
             app.add_systems(
                 Update,
                 (
-                    system_collect_agent_tasks_from_providers,
-                    system_collect_agent_goals_from_providers,
-                    system_extract_plans_for_unplanned_agents,
-                    system_handle_agent_state_changes,
-                    system_update_time_sliced_tree_gen,
-                )
+                    (
+                        system_collect_agent_tasks_from_providers,
+                        system_collect_agent_goals_from_providers,
+                        system_extract_plans_for_unplanned_agents,
+                        system_handle_agent_state_changes,
+                        system_update_time_sliced_tree_gen,
+                    )
                     .chain(), // chaining ensures each system provides the requirements for the next for better response across frames
+                )
+                    
             );
         }
         OrchestrateFor::Custom => (),
